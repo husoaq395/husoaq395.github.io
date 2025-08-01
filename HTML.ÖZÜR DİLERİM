@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Özür Dilerim</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    html, body {
+      margin:0; padding:0; height:100%;
+      background-color: black;
+      font-family: Arial, sans-serif;
+      color: white;
+      overflow: hidden;
+      text-align: center;
+    }
+    h1 {
+      font-size: 2.5em;
+      margin-top: 30px;
+      animation: blink 1s infinite;
+    }
+    @keyframes blink {
+      0%,100% {opacity:1;}
+      50% {opacity:0.4;}
+    }
+    #poem {
+      max-width: 90%;
+      margin: 20px auto;
+      font-size: 1.2em;
+      line-height: 1.5em;
+      white-space: pre-wrap;
+      opacity: 0;
+      transition: opacity 2s ease;
+    }
+    #nameInputContainer {
+      margin-top: 15px;
+    }
+    #nameInput {
+      padding: 10px 15px;
+      font-size: 1em;
+      border-radius: 25px;
+      border: none;
+      width: 200px;
+      text-align: center;
+    }
+    #startBtn {
+      margin-left: 10px;
+      padding: 10px 20px;
+      font-size: 1em;
+      border-radius: 25px;
+      border: none;
+      background: pink;
+      color: black;
+      cursor: pointer;
+    }
+    #affetBtn {
+      position: absolute;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: pink;
+      border: none;
+      padding: 15px 30px;
+      font-size: 1em;
+      font-weight: bold;
+      border-radius: 25px;
+      cursor: pointer;
+      color: black;
+      display: none;
+    }
+    #response {
+      margin-top: 20px;
+      font-size: 1.3em;
+      min-height: 2em;
+    }
+    audio {
+      display: none;
+    }
+    .heart, .star {
+      position: absolute;
+      color: red;
+      font-size: 24px;
+      animation-timing-function: linear;
+    }
+    .star {
+      color: #ffff66;
+      font-size: 18px;
+      filter: drop-shadow(0 0 2px #fff);
+    }
+    @keyframes fall {
+      0% { top: -50px; opacity: 0; transform: translateX(0) rotate(0deg);}
+      10% { opacity: 1;}
+      100% { top: 110%; opacity: 0; transform: translateX(20px) rotate(360deg);}
+    }
+  </style>
+</head>
+<body>
+
+  <h1>ÖZÜR DİLERİM<br>AFFET ❤️</h1>
+
+  <div id="poem"></div>
+
+  <div id="nameInputContainer">
+    <input id="nameInput" type="text" placeholder="Adını yaz..." maxlength="20" />
+    <button id="startBtn">Başla</button>
+  </div>
+
+  <button id="affetBtn" onclick="showQuestion()">Beni affettin mi?</button>
+
+  <div id="response"></div>
+
+  <audio id="music" loop>
+    <source src="bana_duslerimi_geri_ver.mp3" type="audio/mpeg" />
+  </audio>
+
+  <script>
+    // Animasyon için kalp ve yıldız oluştur
+    function createFallingEmoji(type) {
+      const el = document.createElement("div");
+      el.classList.add(type);
+      el.innerText = type === "heart" ? "❤️" : "✨";
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.fontSize = (type === "heart" ? (18 + Math.random() * 12) : (12 + Math.random() * 10)) + "px";
+      el.style.animationDuration = (4 + Math.random() * 3) + "s";
+      el.style.animationName = "fall";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 7000);
+    }
+
+    setInterval(() => {
+      // %60 kalp, %40 yıldız
+      if (Math.random() < 0.6) {
+        createFallingEmoji("heart");
+      } else {
+        createFallingEmoji("star");
+      }
+    }, 300);
+
+    // Şiir metni
+    const poemText = `
+Sen susunca yokluğun konuşuyor.
+Geceler seninle güzel, sensiz karanlık...
+Kalbim senden af dileyerek atıyor.
+Beni affet... çünkü ben hâlâ seni çok seviyorum.`;
+
+    function revealPoem() {
+      const poem = document.getElementById("poem");
+      poem.style.opacity = 1;
+      let i = 0;
+      const interval = setInterval(() => {
+        if (i <= poemText.length) {
+          poem.innerText = poemText.substring(0, i);
+          i++;
+        } else {
+          clearInterval(interval);
+        }
+      }, 50);
+    }
+
+    // Müzik
+    const music = document.getElementById("music");
+    // Otomatik oynatma engelini aşmak için kullanıcı etkileşimi ile başlatma
+    document.body.addEventListener("click", () => {
+      if (music.paused) {
+        music.play().catch(() => {});
+      }
+    });
+
+    // İsim girişini işleme ve başlat butonu
+    const nameInput = document.getElementById("nameInput");
+    const startBtn = document.getElementById("startBtn");
+    const affetBtn = document.getElementById("affetBtn");
+    const response = document.getElementById("response");
+
+    startBtn.onclick = () => {
+      const name = nameInput.value.trim();
+      if (name.length === 0) {
+        alert("Lütfen adını yaz!");
+        return;
+      }
+      // Adı kullanarak şiiri kişiselleştir
+      const personalizedPoem = `
+Sevgili ${name},
+
+Sen susunca yokluğun konuşuyor.
+Geceler seninle güzel, sensiz karanlık...
+Kalbim senden af dileyerek atıyor.
+Beni affet... çünkü ben hâlâ seni çok seviyorum.`;
+
+      revealCustomPoem(personalizedPoem);
+      // UI değişiklikleri
+      affetBtn.style.display = "inline-block";
+      nameInputContainer.style.display = "none";
+      response.innerText = "";
+    };
+
+    function revealCustomPoem(text) {
+      const poem = document.getElementById("poem");
+      poem.style.opacity = 1;
+      let i = 0;
+      const interval = setInterval(() => {
+        if (i <= text.length) {
+          poem.innerText = text.substring(0, i);
+          i++;
+        } else {
+          clearInterval(interval);
+        }
+      }, 50);
+    }
+
+    // Affet butonu sorusu
+    function showQuestion() {
+      const name = nameInput.value.trim() || "Sevgili";
+      const answer = confirm(`${name}, beni affettin mi? 😢`);
+      if (answer) {
+        response.innerHTML = `❤️ Çok teşekkür ederim, ${name}! ❤️`;
+      } else {
+        response.innerHTML = `😔 Olsun, ${name}... Bekleyeceğim.`;
+      }
+    }
+
+    // Sayfa yüklendiğinde varsayılan şiir göster
+    window.onload = () => {
+      revealPoem();
+    };
+  </script>
+</body>
+</html>￼Enter
